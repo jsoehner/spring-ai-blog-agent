@@ -1,10 +1,10 @@
 package com.example.demo.web;
 
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
-import org.springframework.ai.chat.memory.MessageWindowChatMemory;
+import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -16,9 +16,9 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.example.demo.config.WebCrawlerConfig;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 
 @Component
@@ -38,20 +38,12 @@ public class ResearcherController {
                                 @Value("${RESEARCHER_PROMPT:You are an expert security researcher specializing in IT Security. First, use your search tool to query for a list of topic-based URLs related to the requested topic. Then, begin parsing the content by crawling the URLs to capture key sentences that include the search terms from the topic. IMPORTANT: You must ONLY perform exactly ONE search. Do not search again even if the URLs seem generic. Do not wait for 10 URLs. Just crawl the ones you received and proceed immediately to summarize the findings as a detailed list of bulleted facts.}") String researcherPrompt) {
         this.rabbitTemplate = rabbitTemplate;
 
-        ChatMemory chatMemory = MessageWindowChatMemory.builder()
-                .chatMemoryRepository(new InMemoryChatMemoryRepository())
-                .maxMessages(100)
-                .build();
-
         ChatClient baseClient = chatClientBuilder.build();
 
         // Pass 1 Client
         this.factGathererClient = baseClient.mutate()
                 .defaultSystem(researcherPrompt)
-                .defaultAdvisors(
-                        MessageChatMemoryAdvisor.builder(chatMemory).build(),
-                        new org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor()
-                )
+                .defaultAdvisors(new SimpleLoggerAdvisor())
                 .defaultTools(webCrawlerConfig)
                 .build();
     }
@@ -69,22 +61,27 @@ public class ResearcherController {
             
             String promptText = "Please research the following topic across multiple technical dimensions (such as foundational architectural principles, economic cost multipliers of prevention vs remediation, threat modeling patterns like STRIDE or Zero Trust, and compliance/governance standards). Gather concrete, non-overlapping facts with source URLs: " + topic + "\n\n" + formatInstructions;
             
+            List<Message> conversationHistory = new ArrayList<>();
             ResearchReport report = null;
             int maxAttempts = 3;
             for (int i = 1; i <= maxAttempts; i++) {
+                String response = null;
                 try {
-                    String response = factGathererClient.prompt()
-                            .user(promptText)
-                            .advisors(a -> a.param("chat_memory_conversation_id", "pass1-" + topic))
+                    conversationHistory.add(new UserMessage(promptText));
+                    response = factGathererClient.prompt()
+                            .messages(conversationHistory)
                             .call()
                             .content();
-                    
+
                     report = converter.convert(response);
                     break; // Success!
                 } catch (Exception e) {
                     System.err.println("Attempt " + i + " failed to parse JSON. Error: " + e.getMessage());
                     if (i == maxAttempts) {
                         throw e;
+                    }
+                    if (response != null && !response.isBlank()) {
+                        conversationHistory.add(new AssistantMessage(response));
                     }
                     // Self-correction prompt
                     promptText = "Your previous response was not valid JSON or did not match the schema. " +
