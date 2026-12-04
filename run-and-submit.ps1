@@ -169,7 +169,7 @@ try {
 
         while ($attempt -le $maxAttempts) {
             try {
-                $health = Invoke-WebRequest -Uri 'http://localhost:8081/actuator/health' -UseBasicParsing -Method Get -TimeoutSec 5 -ErrorAction Stop
+                $health = Invoke-WebRequest -Uri 'http://127.0.0.1:8081/actuator/health' -UseBasicParsing -Method Get -TimeoutSec 5 -ErrorAction Stop
                 if ($health.StatusCode -eq 200) {
                     $apiReady = $true
                     break
@@ -193,7 +193,7 @@ try {
 
     Write-Host "Submitting topic: `"$Topic`""
     $encodedTopic = [uri]::EscapeDataString($Topic)
-    $response = Invoke-RestMethod -Uri "http://localhost:8081/blog?topics=$encodedTopic" -Method Get -TimeoutSec 30
+    $response = Invoke-RestMethod -Uri "http://127.0.0.1:8081/blog?topics=$encodedTopic" -Method Get -TimeoutSec 30
 
     Write-Host "Success!"
     Write-Host "Response: $response"

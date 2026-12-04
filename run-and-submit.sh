@@ -10,8 +10,8 @@ IFS=$'\n\t'
 
 readonly SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
 readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-readonly HEALTH_URL="http://localhost:8081/actuator/health"
-readonly SUBMIT_URL="http://localhost:8081/blog"
+readonly HEALTH_URL="http://127.0.0.1:8081/actuator/health"
+readonly SUBMIT_URL="http://127.0.0.1:8081/blog"
 readonly DEFAULT_IMAGE="ghcr.io/jsoehner/spring-ai-blog-agent:latest"
 
 usage() {
