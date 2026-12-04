@@ -39,6 +39,7 @@ This directory contains Architectural Decision Records (ADRs) and Security Archi
 | 0030 | [Automated SBOM & CBOM Supply Chain Governance and Post-Quantum Cryptography Readiness](0030-automated-sbom-cbom-supply-chain-governance.md) | 2026-10-11 | Accepted | Internal |
 | 0031 | [Automated Nightly Dependency Updates and Unattended Auto-Merge Governance](0031-automated-nightly-dependency-updates-and-unattended-auto-merge.md) | 2026-09-27 | Accepted | Internal |
 | 0032 | [Eliminate Trailing Adverb Padding and Restore Natural Sentence Cadence](0032-eliminate-trailing-adverb-padding-and-restore-natural-cadence.md) | 2026-09-30 | Accepted | Internal |
+| 0033 | [Single-Container Deployment, Parameterized Upstream LLM Targeting, and Runtime CLI Flags](0033-single-container-parameterized-upstream-llm-and-cli-runners.md) | 2026-12-04 | Accepted | Internal |
 
 ## Legacy ADRs
 

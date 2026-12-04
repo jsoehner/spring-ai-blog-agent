@@ -54,7 +54,13 @@ When a GitHub Action runner complains about Node 20 deprecation, simply injectin
 
 ### Spring AI ChatModel Conflicts
 
-Do not include both `spring-ai-starter-model-ollama` and `spring-ai-starter-model-openai` dependencies without disabling auto-configuration for one of them (e.g., `spring.autoconfigure.exclude=org.springframework.ai.model.ollama.autoconfigure.OllamaChatAutoConfiguration`). Otherwise, Spring will throw an `UnsatisfiedDependencyException` due to ambiguous `ChatModel` beans.
+Do not include both `spring-ai-starter-model-ollama` and `spring-ai-starter-model-openai` dependencies without disabling auto-configuration for the unused provider. Otherwise, Spring will throw an `UnsatisfiedDependencyException` due to ambiguous `ChatModel` beans—or in Spring AI 2.x, attempt stray connections to the Ollama host (`Connection refused: /192.168.100.190:11434`) because `spring-ai-starter-model-ollama` registers **three** auto-configurations:
+
+- `org.springframework.ai.model.ollama.autoconfigure.OllamaApiAutoConfiguration`
+- `org.springframework.ai.model.ollama.autoconfigure.OllamaChatAutoConfiguration`
+- `org.springframework.ai.model.ollama.autoconfigure.OllamaEmbeddingAutoConfiguration`
+
+Exclude all three when targeting an OpenAI-compatible endpoint (handled automatically by the `local-llm` Spring profile in `application-local-llm.properties` and `docker-compose.single.yml`).
 
 ### Docker Volume Mapping for Logs
 

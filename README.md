@@ -156,27 +156,48 @@ If you prefer to use the Spring AI OpenAI starter to communicate directly with O
 - **Variable:** `SPRING_AI_OPENAI_BASE_URL=http://<your-ip>:11434/v1`
 - **Gotcha:** You *must* explicitly include `/v1` in the URL, otherwise you will receive a `404 Not Found` error.
 
+#### Option D: Single-Container Mode with Any Upstream LLM (Recommended for Local Dev)
+Use `docker-compose.single.yml` to run `supervisor`, `researcher`, and `image-agent` inside **one** container (`blog-agent`) with the `local-llm` profile, parameterized to target any OpenAI-compatible upstream LLM (`llama.cpp`, Ollama `/v1`, Open-WebUI `/api`, vLLM, or OpenAI):
+- **Variables:** `LLM_BASE_URL` (default `http://host.docker.internal:9931/v1`), `LLM_MODEL` (default `local-model`), `LLM_API_KEY` (default `dummy`), `LLM_TIMEOUT` (default `15m`).
+
 > [!WARNING]
-> **Dependency Conflict:** If your `build.gradle` includes both `spring-ai-starter-model-ollama` and `spring-ai-starter-model-openai`, Spring will fail to start due to ambiguous `ChatModel` beans. You **must** disable one of the auto-configurations in your `docker-compose.yml` environment block. For example: 
-> `SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.ai.model.openai.autoconfigure.OpenAiChatAutoConfiguration`
+> **Dependency Conflict (Spring AI 2.x):** Because `build.gradle` includes both `spring-ai-starter-model-ollama` and `spring-ai-starter-model-openai`, Spring will fail to start or attempt stray connections unless the unused provider is excluded. When disabling Ollama in Spring AI 2.x, exclude **all three** auto-configurations (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, `OllamaEmbeddingAutoConfiguration`) — handled automatically by the `local-llm` profile.
 
 ### 4. Running the Application
-Once your `docker-compose.yml` is configured with your desired LLM endpoints and your `GITHUB_TOKEN`, you can start the system using the provided script. This script intelligently builds a local image if it detects uncommitted changes in your `src/` directory, otherwise it falls back to pulling the latest prebuilt image. It also checks if all containers are already operational and skips the environment restart if they are:
+Start the stack and queue a topic using either `./run-and-submit.sh` (Bash) or `.\run-and-submit.ps1` (PowerShell):
 
+**Multi-container mode (`docker-compose.yml`):**
 ```bash
 ./run-and-submit.sh "AI code tech debt"
+# Force a local Docker image build:
+./run-and-submit.sh --build "AI code tech debt"
 ```
 
-> **Note:** If the script times out waiting for the Supervisor Agent API, the pre-built image might be outdated. Append the `--build` flag to force it to use your local source code:
-> ```bash
-> ./run-and-submit.sh --build "AI code tech debt"
-> ```
+**Single-container mode (`docker-compose.single.yml`) with runtime LLM parameters:**
+```bash
+# Bash (defaults to local LLM on host port 9931, or override any upstream URL/model):
+./run-and-submit.sh --single --build "AI Security"
+./run-and-submit.sh --llm-url "http://host.docker.internal:9931/v1" --llm-model "local-model" "AI Security"
+./run-and-submit.sh --llm-url "http://192.168.100.190:11434/v1" --llm-model "gemma4:12b" "Cloud Security"
+```
+```powershell
+# PowerShell:
+.\run-and-submit.ps1 -Single -Build "AI Security"
+.\run-and-submit.ps1 -LlmUrl "http://host.docker.internal:9931/v1" -LlmModel "local-model" "AI Security"
+.\run-and-submit.ps1 -LlmUrl "http://192.168.100.190:11434/v1" -LlmModel "gemma4:12b" "Cloud Security"
+```
+
+Passing any `--llm-*` / `-Llm*` flag automatically selects `docker-compose.single.yml` and recreates the container so the new target takes effect. Run `--help` / `-Help` for all options (including `--llm-api-key`, `--llm-timeout`, `--trusted-oss-url`, and `--recreate`).
 
 ### 5. Watching it Work
-Because the system is decoupled, your script will return a success message instantly once the topic is queued. To watch the AI "think" in real-time as it gathers facts and drafts the HTML, simply tail the logs:
+Because the system is decoupled, your script will return a success message instantly once the topic is queued. To watch the AI "think" in real-time as it gathers facts and drafts the HTML, tail the logs:
 
 ```bash
+# Multi-container mode:
 docker compose logs -f researcher-agent
+
+# Single-container mode:
+docker compose -f docker-compose.single.yml logs -f blog-agent
 ```
 
 ### 6. Autonomous Issue Agent (Moved)
@@ -221,10 +242,10 @@ To verify and test dependency updates locally within the multi-agent container e
 ## 📐 Architecture Decisions (ADRs) & Agent Skills
 
 ### Key Architecture Decision Records (ADRs)
+- **[ADR-0033: Single-Container Deployment, Parameterized Upstream LLM Targeting, and Runtime CLI Flags](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0033-single-container-parameterized-upstream-llm-and-cli-runners.md)) — Consolidates agents into an optional single container (`docker-compose.single.yml`) with runtime CLI parameters for any OpenAI-compatible upstream LLM.
 - **[ADR-0032: Eliminate Trailing Adverb Padding and Restore Natural Sentence Cadence](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0032-eliminate-trailing-adverb-padding-and-restore-natural-cadence.md)) — Removes trailing adverb padding in generated prose to restore natural reading cadence.
 - **[ADR-0031: Automated Nightly Dependency Updates and Unattended Auto-Merge Governance](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0031-automated-nightly-dependency-updates-and-unattended-auto-merge.md)) — Governs nightly dependency updates, build verification, and automated PR merging.
 - **[ADR-0030: Automated SBOM & CBOM Supply Chain Governance and PQC Readiness](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0030-automated-sbom-cbom-supply-chain-governance.md)) — Automates SBOM/CBOM auditing and Post-Quantum Cryptography readiness scoring.
-- **[ADR-0029: Consolidate Security Workflows and Retire Redundant Testing Workflow](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0029-consolidate-security-workflows-and-remove-redundant-testing-workflow.md)) — Standardizes CI security gates into a single consolidated governance workflow.
 
 To learn more about the project's full architectural and security decision history, visit the complete ADR index in [docs/adr/README.md](docs/adr/README.md).
 
@@ -238,10 +259,10 @@ We maintain specialized agent skills inside the `.agents/skills/` directory. New
 
 Here are the latest key operational gotchas to keep in mind when working with this project:
 
+- **[Spring AI 2.x Ollama Auto-Configuration Exclusions](docs/GOTCHAS.md#spring-ai-chatmodel-conflicts):** Exclude all three Ollama auto-configs (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, `OllamaEmbeddingAutoConfiguration`) when using the OpenAI starter, or activate the `local-llm` profile.
 - **[Spring Boot 4.2 RabbitMQ Starter](docs/GOTCHAS.md#spring-boot-42-rabbitmq-starter):** Use `spring-boot-starter-rabbitmq` for classic RabbitMQ (AMQP 0-9-1) instead of `spring-boot-starter-amqp`.
 - **[Docker Base Image Java Version Alignment](docs/GOTCHAS.md#docker-base-image-java-version-alignment):** Keep Dockerfile JDK/JRE base image tags aligned with Gradle's Java 25 toolchain.
 - **[Java 25 Native Support & Logging Patterns](docs/GOTCHAS.md#java-25-native-support--logging-patterns):** Use standard SLF4J loggers and plain POJOs instead of Lombok to avoid JDK 25 annotation processing conflicts.
-- **[WordPress Gutenberg Block Formatting & Whitespace Normalization](docs/GOTCHAS.md#wordpress-gutenberg-block-formatting--whitespace-normalization):** Keep WordPress block comments well-formed and single-line via `MarkdownSanitizer`.
 
 To learn more and browse the complete list of operational gotchas, root causes, and troubleshooting workarounds, visit [docs/GOTCHAS.md](docs/GOTCHAS.md).
 
