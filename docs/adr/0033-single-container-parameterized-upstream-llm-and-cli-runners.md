@@ -37,6 +37,9 @@ Chosen option: **Option 2 — Standalone `docker-compose.single.yml`, `local-llm
 3. **Runtime CLI Flags (`run-and-submit.sh` & `run-and-submit.ps1`):**
    - Added `--single`/`-Single`, `--llm-url`/`-LlmUrl`, `--llm-model`/`-LlmModel`, `--llm-api-key`/`-LlmApiKey`, `--llm-timeout`/`-LlmTimeout`, `--trusted-oss-url`/`-TrustedOssUrl`, and `--recreate`/`-Recreate`.
    - Passing any LLM parameter automatically selects `docker-compose.single.yml`, tears down any conflicting compose stack to avoid port collisions, and recreates the container so new runtime settings take effect.
+   - Uses explicit `127.0.0.1:8081` (rather than `localhost:8081`) for health checks and topic submission to avoid Windows Docker Desktop IPv6 (`::1`) resolution timeouts in PowerShell `Invoke-WebRequest`.
+4. **End-to-End Verification (2026-12-04):**
+   - Verified full pipeline execution (`run-and-submit.ps1 -LlmUrl "http://host.docker.internal:9931/v1" -LlmModel "local-model"`) from Pass 1 Researcher → RabbitMQ → TextHumanizer → Pass 2 Blogger → in-container Image Agent (`http://localhost:8080/image`) → local standalone & WordPress Gutenberg HTML output.
 
 ## Consequences
 

@@ -4,6 +4,10 @@ Complete reference of operational gotchas, framework quirks, and troubleshooting
 
 ---
 
+### Windows Docker Desktop `localhost` IPv6 Health-Check Timeout
+
+On Windows with Docker Desktop, PowerShell's `Invoke-WebRequest` resolves `localhost` to IPv6 (`::1`) first, which can stall and hit the 5-second timeout (`TaskCanceledException`) even when the container is healthy on IPv4. Use explicit `127.0.0.1` (e.g., `http://127.0.0.1:8081/actuator/health` and `http://127.0.0.1:8081/blog`) in runner scripts (`run-and-submit.ps1` and `run-and-submit.sh`).
+
 ### Spring AI 2.1 ChatMemory and MessageChatMemoryAdvisor Removal Warning
 
 In Spring AI `2.1.0`, `ChatMemory`, `InMemoryChatMemoryRepository`, `MessageWindowChatMemory`, and `MessageChatMemoryAdvisor` are deprecated and marked for removal (`@Deprecated(since = "2.1.0", forRemoval = true)`). For stateless per-task retry loops (such as JSON self-correction in `ResearcherController`), maintain a local `List<Message>` (`UserMessage` / `AssistantMessage`) and pass it via `ChatClient.prompt().messages(...)` to eliminate removal warnings and prevent unbounded in-memory growth across topics.

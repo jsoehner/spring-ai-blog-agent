@@ -259,10 +259,10 @@ We maintain specialized agent skills inside the `.agents/skills/` directory. New
 
 Here are the latest key operational gotchas to keep in mind when working with this project:
 
+- **[Windows Docker Desktop `localhost` IPv6 Timeout](docs/GOTCHAS.md#windows-docker-desktop-localhost-ipv6-health-check-timeout):** Use `127.0.0.1:8081` instead of `localhost:8081` in runner scripts so PowerShell `Invoke-WebRequest` does not stall on IPv6 (`::1`).
 - **[Spring AI 2.1 `ChatMemory` Removal Warning](docs/GOTCHAS.md#spring-ai-21-chatmemory-and-messagechatmemoryadvisor-removal-warning):** Avoid deprecated-for-removal `MessageChatMemoryAdvisor` / `InMemoryChatMemoryRepository` for short retry loops; pass a scoped `List<Message>` via `.messages(...)`.
 - **[Spring Boot 4.2 / Spring Framework 7 `RestClient` Migration](docs/GOTCHAS.md#spring-boot-42-resttemplate-removal-warning):** Use `RestClient` (`RestClientConfig`) instead of `RestTemplate`, which is deprecated and marked for removal.
 - **[Spring AI 2.1+ Ollama Auto-Configuration Exclusions](docs/GOTCHAS.md#spring-ai-chatmodel-conflicts):** Exclude all four Ollama auto-configs (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, `OllamaEmbeddingAutoConfiguration`, `OllamaDecisionAutoConfiguration`) when using the OpenAI starter, or activate the `local-llm` profile.
-- **[Spring Boot 4.2 RabbitMQ Starter](docs/GOTCHAS.md#spring-boot-42-rabbitmq-starter):** Use `spring-boot-starter-rabbitmq` for classic RabbitMQ (AMQP 0-9-1) instead of `spring-boot-starter-amqp`.
 
 To learn more and browse the complete list of operational gotchas, root causes, and troubleshooting workarounds, visit [docs/GOTCHAS.md](docs/GOTCHAS.md).
 
