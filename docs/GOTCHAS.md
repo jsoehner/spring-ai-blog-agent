@@ -4,6 +4,10 @@ Complete reference of operational gotchas, framework quirks, and troubleshooting
 
 ---
 
+### Spring AI 2.1 ChatMemory and MessageChatMemoryAdvisor Removal Warning
+
+In Spring AI `2.1.0`, `ChatMemory`, `InMemoryChatMemoryRepository`, `MessageWindowChatMemory`, and `MessageChatMemoryAdvisor` are deprecated and marked for removal (`@Deprecated(since = "2.1.0", forRemoval = true)`). For stateless per-task retry loops (such as JSON self-correction in `ResearcherController`), maintain a local `List<Message>` (`UserMessage` / `AssistantMessage`) and pass it via `ChatClient.prompt().messages(...)` to eliminate removal warnings and prevent unbounded in-memory growth across topics.
+
 ### Spring Boot 4.2 RestTemplate Removal Warning
 
 In Spring Boot 4.2+ (Spring Framework 7), `org.springframework.web.client.RestTemplate` is deprecated and marked for removal (`warning: [removal]`). Use the shared `RestClient` bean defined in `RestClientConfig` (configured with 5s connect / 120s read timeouts) for all synchronous HTTP calls.

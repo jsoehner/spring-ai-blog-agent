@@ -41,6 +41,7 @@ This directory contains Architectural Decision Records (ADRs) and Security Archi
 | 0032 | [Eliminate Trailing Adverb Padding and Restore Natural Sentence Cadence](0032-eliminate-trailing-adverb-padding-and-restore-natural-cadence.md) | 2026-09-30 | Accepted | Internal |
 | 0033 | [Single-Container Deployment, Parameterized Upstream LLM Targeting, and Runtime CLI Flags](0033-single-container-parameterized-upstream-llm-and-cli-runners.md) | 2026-12-04 | Accepted | Internal |
 | 0034 | [Migrate RestTemplate to Spring RestClient](0034-migrate-resttemplate-to-restclient.md) | 2026-12-04 | Accepted | Internal |
+| 0035 | [Replace Deprecated ChatMemory Advisor with Scoped Per-Task Retry History](0035-replace-deprecated-chat-memory-advisor-with-scoped-retry-history.md) | 2026-12-04 | Accepted | Internal |
 
 ## Legacy ADRs
 

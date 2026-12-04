@@ -242,10 +242,10 @@ To verify and test dependency updates locally within the multi-agent container e
 ## 📐 Architecture Decisions (ADRs) & Agent Skills
 
 ### Key Architecture Decision Records (ADRs)
+- **[ADR-0035: Replace Deprecated ChatMemory Advisor with Scoped Per-Task Retry History](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0035-replace-deprecated-chat-memory-advisor-with-scoped-retry-history.md)) — Replaces Spring AI 2.1 deprecated-for-removal `ChatMemory` / `MessageChatMemoryAdvisor` with a scoped per-task `List<Message>` retry history.
 - **[ADR-0034: Migrate RestTemplate to Spring RestClient](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0034-migrate-resttemplate-to-restclient.md)) — Replaces deprecated-for-removal `RestTemplate` usages with `RestClient` for Spring Boot 4.2+ compatibility.
 - **[ADR-0033: Single-Container Deployment, Parameterized Upstream LLM Targeting, and Runtime CLI Flags](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0033-single-container-parameterized-upstream-llm-and-cli-runners.md)) — Consolidates agents into an optional single container (`docker-compose.single.yml`) with runtime CLI parameters for any OpenAI-compatible upstream LLM.
 - **[ADR-0032: Eliminate Trailing Adverb Padding and Restore Natural Sentence Cadence](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0032-eliminate-trailing-adverb-padding-and-restore-natural-cadence.md)) — Removes trailing adverb padding in generated prose to restore natural reading cadence.
-- **[ADR-0031: Automated Nightly Dependency Updates and Unattended Auto-Merge Governance](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0031-automated-nightly-dependency-updates-and-unattended-auto-merge.md)) — Governs nightly dependency updates, build verification, and automated PR merging.
 
 To learn more about the project's full architectural and security decision history, visit the complete ADR index in [docs/adr/README.md](docs/adr/README.md).
 
@@ -259,10 +259,10 @@ We maintain specialized agent skills inside the `.agents/skills/` directory. New
 
 Here are the latest key operational gotchas to keep in mind when working with this project:
 
+- **[Spring AI 2.1 `ChatMemory` Removal Warning](docs/GOTCHAS.md#spring-ai-21-chatmemory-and-messagechatmemoryadvisor-removal-warning):** Avoid deprecated-for-removal `MessageChatMemoryAdvisor` / `InMemoryChatMemoryRepository` for short retry loops; pass a scoped `List<Message>` via `.messages(...)`.
 - **[Spring Boot 4.2 / Spring Framework 7 `RestClient` Migration](docs/GOTCHAS.md#spring-boot-42-resttemplate-removal-warning):** Use `RestClient` (`RestClientConfig`) instead of `RestTemplate`, which is deprecated and marked for removal.
 - **[Spring AI 2.x Ollama Auto-Configuration Exclusions](docs/GOTCHAS.md#spring-ai-chatmodel-conflicts):** Exclude all three Ollama auto-configs (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, `OllamaEmbeddingAutoConfiguration`) when using the OpenAI starter, or activate the `local-llm` profile.
 - **[Spring Boot 4.2 RabbitMQ Starter](docs/GOTCHAS.md#spring-boot-42-rabbitmq-starter):** Use `spring-boot-starter-rabbitmq` for classic RabbitMQ (AMQP 0-9-1) instead of `spring-boot-starter-amqp`.
-- **[Docker Base Image Java Version Alignment](docs/GOTCHAS.md#docker-base-image-java-version-alignment):** Keep Dockerfile JDK/JRE base image tags aligned with Gradle's Java 25 toolchain.
 
 To learn more and browse the complete list of operational gotchas, root causes, and troubleshooting workarounds, visit [docs/GOTCHAS.md](docs/GOTCHAS.md).
 
