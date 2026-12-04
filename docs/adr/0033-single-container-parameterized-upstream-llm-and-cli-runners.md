@@ -10,7 +10,7 @@
 ## Context and Problem Statement
 Local development and flexible upstream LLM evaluation require:
 1. A lightweight deployment topology that avoids running three separate JVM containers (~3 GB RAM combined) on developer workstations.
-2. Complete suppression of Ollama auto-configuration when switching to the Spring AI OpenAI-compatible client, since `spring-ai-starter-model-ollama` 2.x registers three auto-configuration classes (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, and `OllamaEmbeddingAutoConfiguration`).
+2. Complete suppression of Ollama auto-configuration when switching to the Spring AI OpenAI-compatible client, since `spring-ai-starter-model-ollama` 2.1 registers four auto-configuration classes (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, `OllamaEmbeddingAutoConfiguration`, and `OllamaDecisionAutoConfiguration`).
 3. Runtime parameterization so a single container can point to any OpenAI-compatible upstream LLM (`llama.cpp`, remote Ollama `/v1`, Open-WebUI `/api`, vLLM, or OpenAI) directly from Bash or PowerShell CLI invocations without editing compose files.
 
 ## Decision Drivers
@@ -29,7 +29,7 @@ Local development and flexible upstream LLM evaluation require:
 Chosen option: **Option 2 — Standalone `docker-compose.single.yml`, `local-llm` Spring profile, and runtime CLI parameters**.
 
 1. **Full Ollama Auto-Configuration Exclusion (`src/main/resources/application-local-llm.properties`):**
-   - Excludes all three Spring AI 2.x Ollama auto-configurations (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, `OllamaEmbeddingAutoConfiguration`).
+   - Excludes all four Spring AI 2.1 Ollama auto-configurations (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, `OllamaEmbeddingAutoConfiguration`, `OllamaDecisionAutoConfiguration`).
    - Binds `spring.ai.openai.base-url`, `api-key`, and `chat.options.model` to `LLM_BASE_URL` (default `http://127.0.0.1:9931/v1`), `LLM_API_KEY` (`dummy`), and `LLM_MODEL` (`local-model`).
 2. **Single-Container Compose Topology (`docker-compose.single.yml`):**
    - Consolidates `supervisor`, `researcher`, and `image-agent` into one hardened `blog-agent` container (`SPRING_PROFILES_ACTIVE=supervisor,researcher,image-agent,local-llm`) alongside `rabbitmq` and `opa`.

@@ -161,7 +161,7 @@ Use `docker-compose.single.yml` to run `supervisor`, `researcher`, and `image-ag
 - **Variables:** `LLM_BASE_URL` (default `http://host.docker.internal:9931/v1`), `LLM_MODEL` (default `local-model`), `LLM_API_KEY` (default `dummy`), `LLM_TIMEOUT` (default `15m`).
 
 > [!WARNING]
-> **Dependency Conflict (Spring AI 2.x):** Because `build.gradle` includes both `spring-ai-starter-model-ollama` and `spring-ai-starter-model-openai`, Spring will fail to start or attempt stray connections unless the unused provider is excluded. When disabling Ollama in Spring AI 2.x, exclude **all three** auto-configurations (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, `OllamaEmbeddingAutoConfiguration`) — handled automatically by the `local-llm` profile.
+> **Dependency Conflict (Spring AI 2.1+):** Because `build.gradle` includes both `spring-ai-starter-model-ollama` and `spring-ai-starter-model-openai`, Spring will fail to start or attempt stray connections unless the unused provider is excluded. When disabling Ollama in Spring AI 2.1+, exclude **all four** auto-configurations (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, `OllamaEmbeddingAutoConfiguration`, `OllamaDecisionAutoConfiguration`) — handled automatically by the `local-llm` profile.
 
 ### 4. Running the Application
 Start the stack and queue a topic using either `./run-and-submit.sh` (Bash) or `.\run-and-submit.ps1` (PowerShell):
@@ -261,7 +261,7 @@ Here are the latest key operational gotchas to keep in mind when working with th
 
 - **[Spring AI 2.1 `ChatMemory` Removal Warning](docs/GOTCHAS.md#spring-ai-21-chatmemory-and-messagechatmemoryadvisor-removal-warning):** Avoid deprecated-for-removal `MessageChatMemoryAdvisor` / `InMemoryChatMemoryRepository` for short retry loops; pass a scoped `List<Message>` via `.messages(...)`.
 - **[Spring Boot 4.2 / Spring Framework 7 `RestClient` Migration](docs/GOTCHAS.md#spring-boot-42-resttemplate-removal-warning):** Use `RestClient` (`RestClientConfig`) instead of `RestTemplate`, which is deprecated and marked for removal.
-- **[Spring AI 2.x Ollama Auto-Configuration Exclusions](docs/GOTCHAS.md#spring-ai-chatmodel-conflicts):** Exclude all three Ollama auto-configs (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, `OllamaEmbeddingAutoConfiguration`) when using the OpenAI starter, or activate the `local-llm` profile.
+- **[Spring AI 2.1+ Ollama Auto-Configuration Exclusions](docs/GOTCHAS.md#spring-ai-chatmodel-conflicts):** Exclude all four Ollama auto-configs (`OllamaApiAutoConfiguration`, `OllamaChatAutoConfiguration`, `OllamaEmbeddingAutoConfiguration`, `OllamaDecisionAutoConfiguration`) when using the OpenAI starter, or activate the `local-llm` profile.
 - **[Spring Boot 4.2 RabbitMQ Starter](docs/GOTCHAS.md#spring-boot-42-rabbitmq-starter):** Use `spring-boot-starter-rabbitmq` for classic RabbitMQ (AMQP 0-9-1) instead of `spring-boot-starter-amqp`.
 
 To learn more and browse the complete list of operational gotchas, root causes, and troubleshooting workarounds, visit [docs/GOTCHAS.md](docs/GOTCHAS.md).
