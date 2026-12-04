@@ -4,6 +4,10 @@ Complete reference of operational gotchas, framework quirks, and troubleshooting
 
 ---
 
+### Spring Boot 4.2 RestTemplate Removal Warning
+
+In Spring Boot 4.2+ (Spring Framework 7), `org.springframework.web.client.RestTemplate` is deprecated and marked for removal (`warning: [removal]`). Use the shared `RestClient` bean defined in `RestClientConfig` (configured with 5s connect / 120s read timeouts) for all synchronous HTTP calls.
+
 ### Spring Boot 4.2 RabbitMQ Starter
 
 In Spring Boot 4.2.0+, `org.springframework.boot:spring-boot-starter-amqp` was repurposed for generic AMQP 1.0 support. Applications using classic RabbitMQ (AMQP 0-9-1) classes such as `RabbitTemplate`, `@RabbitListener`, and `@Queue` must depend on `org.springframework.boot:spring-boot-starter-rabbitmq` in `build.gradle`.
