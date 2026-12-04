@@ -1,14 +1,11 @@
 package com.example.demo.infrastructure;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,15 +14,15 @@ import java.util.Map;
 public class OpaClient {
     private static final Logger log = LoggerFactory.getLogger(OpaClient.class);
 
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
     private final String opaUrl;
 
-    public OpaClient(RestTemplate restTemplate, 
+    public OpaClient(RestClient restClient, 
                      @Value("${opa.url}") String opaUrl) {
         if (opaUrl == null || !opaUrl.startsWith("http")) {
             throw new IllegalArgumentException("Invalid OPA URL provided. Must be a valid http(s) URL.");
         }
-        this.restTemplate = restTemplate;
+        this.restClient = restClient;
         this.opaUrl = opaUrl;
     }
 
@@ -62,17 +59,16 @@ public class OpaClient {
     }
 
     public boolean evaluatePolicy(String url, Map<String, Object> requestInput) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
         Map<String, Object> body = new HashMap<>();
         body.put("input", requestInput);
 
-        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
-
         try {
-            ResponseEntity<OpaResponse> response = restTemplate.postForEntity(url, entity, OpaResponse.class);
-            OpaResponse resultBody = response.getBody();
+            OpaResponse resultBody = restClient.post()
+                    .uri(url)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .body(OpaResponse.class);
             if (resultBody != null && resultBody.getResult() != null) {
                 return resultBody.getResult().isAllow();
             }

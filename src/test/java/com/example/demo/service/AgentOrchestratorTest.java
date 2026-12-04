@@ -12,7 +12,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -29,7 +29,7 @@ class AgentOrchestratorTest {
     @Mock private ChatClient.Builder chatClientBuilder;
     @Mock(answer = Answers.RETURNS_DEEP_STUBS) private ChatClient chatClient;
     @Mock private WordPressTool wordPressTool;
-    @Mock private RestTemplate restTemplate;
+    @Mock(answer = Answers.RETURNS_DEEP_STUBS) private RestClient restClient;
     @Mock private StorageService storageService;
     @Mock private ToolRegistry toolRegistry;
     @Mock private MessageService messageService;
@@ -49,7 +49,7 @@ class AgentOrchestratorTest {
         orchestrator = new AgentOrchestrator(
             chatClientBuilder,
             wordPressTool,
-            restTemplate,
+            restClient,
             "http://mock-image-agent:8080/image",
             new ByteArrayResource("You are a blogger prompt".getBytes(StandardCharsets.UTF_8)),
             storageService,
@@ -70,7 +70,7 @@ class AgentOrchestratorTest {
         when(factVerifier.process(anyString())).thenAnswer(i -> i.getArgument(0));
         when(chatClient.prompt().user(anyString()).call().content()).thenReturn("<html>Content</html>");
         when(contentPipeline.process(anyString())).thenReturn("<html>Processed</html>");
-        when(restTemplate.postForObject(anyString(), anyMap(), eq(String.class)))
+        when(restClient.post().uri(anyString()).contentType(any()).body(anyMap()).retrieve().body(String.class))
             .thenReturn("http://image.com/1.jpg");
         
         when(wordPressTool.createDraftPost(any())).thenReturn("Success");
@@ -78,7 +78,7 @@ class AgentOrchestratorTest {
         orchestrator.handleSupervisorTask(payload);
 
         verify(chatClient, atLeastOnce()).prompt();
-        verify(restTemplate, times(1)).postForObject(anyString(), anyMap(), eq(String.class));
+        verify(restClient, atLeastOnce()).post();
         verify(wordPressTool, times(1)).createDraftPost(any());
         verify(storageService, times(1)).saveBlogPost(eq("test-topic"), anyString());
         verify(storageService, times(1)).saveWordPressPost(eq("test-topic"), anyString());

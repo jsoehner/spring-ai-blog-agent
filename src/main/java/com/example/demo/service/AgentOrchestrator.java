@@ -5,8 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.util.HashMap;
 import java.util.List;
@@ -41,7 +42,7 @@ public class AgentOrchestrator {
     private final ContentPipeline contentPipeline;
     private final ChatClient bloggerClient;
     private final WordPressTool wordPressTool;
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final String imageAgentUrl;
 
@@ -54,7 +55,7 @@ public class AgentOrchestrator {
 
     public AgentOrchestrator(ChatClient.Builder chatClientBuilder,
                             WordPressTool wordPressTool,
-                            RestTemplate restTemplate,
+                            RestClient restClient,
                             @org.springframework.beans.factory.annotation.Value("${IMAGE_AGENT_URL:http://localhost:8080/image}") String imageAgentUrl,
                             @org.springframework.beans.factory.annotation.Value("${blogger.prompt.path:classpath:prompts/blogger-prompt.txt}") org.springframework.core.io.Resource bloggerPromptResource,
                             StorageService storageService,
@@ -65,7 +66,7 @@ public class AgentOrchestrator {
                             TextHumanizerProcessor textHumanizerProcessor,
                             FactVerifier factVerifier) {
         this.wordPressTool = wordPressTool;
-        this.restTemplate = restTemplate;
+        this.restClient = restClient;
         this.imageAgentUrl = imageAgentUrl;
         this.storageService = storageService;
         this.toolRegistry = toolRegistry;
@@ -146,7 +147,12 @@ public class AgentOrchestrator {
 
             String imageUrls = "";
             try {
-                imageUrls = restTemplate.postForObject(imageAgentUrl, imageRequest, String.class);
+                imageUrls = restClient.post()
+                        .uri(imageAgentUrl)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(imageRequest)
+                        .retrieve()
+                        .body(String.class);
             } catch (Exception e) {
                 log.error("Non-critical failure fetching images: {}", e.getMessage());
             }
