@@ -1,0 +1,123 @@
+# Single-container deployment combining supervisor, researcher, and image-agent
+# in one Spring Boot container, parameterized to target any OpenAI-compatible upstream LLM.
+#
+# Usage:
+#   # Default (local LLM on host port 9931):
+#   docker compose -f docker-compose.single.yml up -d --build
+#
+#   # Any upstream LLM (Ollama /v1, Open-WebUI /api, vLLM, OpenAI, etc.):
+#   LLM_BASE_URL=http://192.168.100.190:11434/v1 LLM_MODEL=gemma4:12b \
+#     docker compose -f docker-compose.single.yml up -d
+#
+# Parameters (via shell environment or .env):
+#   LLM_BASE_URL           (default: http://host.docker.internal:9931/v1)
+#   LLM_MODEL              (default: local-model)
+#   LLM_API_KEY            (default: dummy)
+#   LLM_TIMEOUT            (default: 15m)
+#   TRUSTED_OSS_CACHE_URL  (optional, default: "")
+#   TRUSTED_OSS_MODE       (optional, default: virtual)
+
+services:
+  rabbitmq:
+    image: ${DOCKER_REGISTRY_PREFIX:-}rabbitmq:management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER:-guest}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS:-guest}
+    read_only: true
+    tmpfs:
+      - /var/lib/rabbitmq
+      - /var/log/rabbitmq
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+  blog-agent:
+    build:
+      context: .
+      args:
+        TRUSTED_OSS_CACHE_URL: ${TRUSTED_OSS_CACHE_URL:-}
+        TRUSTED_OSS_MODE: ${TRUSTED_OSS_MODE:-virtual}
+    image: ghcr.io/jsoehner/spring-ai-blog-agent:latest
+    ports:
+      - "8081:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    entrypoint: ["java", "--enable-native-access=ALL-UNNAMED", "-jar", "app.jar"]
+    environment:
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - SPRING_PROFILES_ACTIVE=supervisor,researcher,image-agent,local-llm
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_USERNAME=${RABBITMQ_DEFAULT_USER:-guest}
+      - SPRING_RABBITMQ_PASSWORD=${RABBITMQ_DEFAULT_PASS:-guest}
+      - RESEARCHER_URL=http://localhost:8080/research
+      - IMAGE_AGENT_URL=http://localhost:8080/image
+      - OPA_URL=http://opa:8181/v1/data/blog
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:9931/v1}
+      - LLM_MODEL=${LLM_MODEL:-local-model}
+      - LLM_API_KEY=${LLM_API_KEY:-dummy}
+      - SPRING_AI_OPENAI_TIMEOUT=${LLM_TIMEOUT:-15m}
+      - SPRING_AI_OPENAI_MAX_RETRIES=1
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      opa:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1536M
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    volumes:
+      - app_config:/app/config
+      - app_logs:/app/request-activity.log
+      - ./output:/app/output:z
+    read_only: true
+    tmpfs:
+      - /tmp:exec
+    security_opt:
+      - no-new-privileges:true
+
+  opa:
+    image: openpolicyagent/opa:latest
+    ports:
+      - "8181:8181"
+    command:
+      - "run"
+      - "--server"
+      - "--addr=:8181"
+      - "--log-level=debug"
+      - "/policies"
+    volumes:
+      - ./security-policies/opa-guardrails/data/config.json:/policies/config.json:z
+      - ./security-policies/opa-guardrails/policies:/policies/policies:z
+      - ./policy.rego:/policies/policy.rego:z
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  app_config:
+  app_logs:
