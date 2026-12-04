@@ -18,7 +18,12 @@ repositories {
 	def trustedOssUrl = System.getenv('TRUSTED_OSS_CACHE_URL')?.replaceAll('/+$', '')
 	if (trustedOssUrl) {
 		def trustedOssMode = System.getenv('TRUSTED_OSS_MODE') ?: 'virtual'
-		maven { url = "${trustedOssUrl}/maven/${trustedOssMode}" }
+		maven {
+			url = "${trustedOssUrl}/maven/${trustedOssMode}"
+			if (trustedOssUrl.startsWith('http://')) {
+				allowInsecureProtocol = true
+			}
+		}
 	}
 	mavenCentral()
 	maven { url = 'https://repo.spring.io/milestone' }
