@@ -58,3 +58,4 @@ This directory contains Architectural Decision Records (ADRs) and Security Archi
 | Legacy-0009 | [Threading & Concurrency Model](legacy/0009-threading-concurrency-model.md) | 2024-05-23 | Accepted | Internal |
 | Legacy-0010 | [Content Processing Pipeline](legacy/010-content-processing-pipeline.md) | 2024-05-23 | Accepted | Internal |
 | Legacy-0011 | [Prompt Engineering & Versioning](legacy/011-prompt-engineering-versioning.md) | 2024-05-23 | Accepted | Internal |
+| ADR-0036 | [Adopt jsi-depend-manager GitHub Action](./0036-adopt-jsi-depend-manager-governance.md) | Accepted | 2026-12-05 | Dependabot Governance |
