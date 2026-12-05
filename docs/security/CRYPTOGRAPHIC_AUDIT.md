@@ -16,8 +16,8 @@
 | Evaluation Layer | Coverage / Status | Audit Confidence Assessment |
 |---|---|---|
 | **First-Party Code (`src/`, `scripts/`)** | **100% Audited** (0 Custom Primitives) | 🟢 **HIGH** (Direct AST & SAST verified) |
-| **Third-Party Supply Chain** | **90.6%** (29 of 32 dependencies cataloged) | 🟢 HIGH (Known profiles assimilated) |
-| **Overall Audit Confidence Score** | **90.9%** | 🟢 HIGH (3 unassimilated supply chain dependencies) |
+| **Third-Party Supply Chain** | **87.9%** (29 of 33 dependencies cataloged) | 🟢 HIGH (Known profiles assimilated) |
+| **Overall Audit Confidence Score** | **88.2%** | 🟢 HIGH (4 unassimilated supply chain dependencies) |
 
 | **System OS Inventory** | **Pending Update** | 🟡 **Warning** (Local OS crypto components not yet inventoried) |
 
@@ -44,6 +44,7 @@
 
 | Dependency Name | Version | Package URL (purl) | Status |
 |---|---|---|---|
+| `dependabot/fetch-metadata` | v3.1.0 | `pkg:github/dependabot/fetch-metadata@v3.1.0` | 🟡 Unassimilated (No upstream CBOM) |
 | `gradle-wrapper` | UNKNOWN | `pkg:maven/org.gradle/gradle-wrapper` | 🟡 Unassimilated (No upstream CBOM) |
 | `spring-ai-starter-model-ollama` | latest | `pkg:maven/org.springframework.ai/spring-ai-starter-model-ollama@latest` | 🟡 Unassimilated (No upstream CBOM) |
 | `spring-ai-starter-model-openai` | latest | `pkg:maven/org.springframework.ai/spring-ai-starter-model-openai@latest` | 🟡 Unassimilated (No upstream CBOM) |
