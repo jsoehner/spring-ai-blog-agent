@@ -156,4 +156,15 @@ Or define it in your `.env` file:
 COMPOSE_PROFILES=monitoring
 ```
 
+### 17. Why did the Researcher Agent finish too quickly with shallow or generic security facts?
+**Symptom:** A blog post completes in under two minutes, and the generated draft only discusses generic security portals (like OWASP/CISA homepages) while missing key sub-topics from the prompt (e.g., WebView hardening).
+
+**Cause:** Previously, `ResearcherController` enforced a strict *"ONLY perform exactly ONE search"* prompt rule, and `WebCrawlerConfig.searchWeb()` only ran a literal Wikipedia query that fell back to generic homepages whenever a compound topic returned zero hits. Crawling those homepages captured navigation menus truncated at 2,000 characters.
+
+**Solution:** As of [ADR-0037](docs/adr/0037-multi-source-security-research-and-nvd-cve-integration.md), the Researcher Agent now decomposes topics into 2–4 focused queries across **OWASP Cheat Sheets**, **Wikipedia (with keyword fallback)**, **allowlisted Hacker News security articles**, and **NIST NVD CVE API v2.0** (`searchSecurityAdvisories`), and extracts main article bodies up to 4,500 characters per URL. Remember to rebuild your local Docker image with `--build` / `-Build` when running local code changes:
+```powershell
+.\run-and-submit.ps1 -Single -Build "Security of 3rd party libraries and Webviews"
+```
+
+
 

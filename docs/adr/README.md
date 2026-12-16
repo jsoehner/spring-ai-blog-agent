@@ -42,6 +42,8 @@ This directory contains Architectural Decision Records (ADRs) and Security Archi
 | 0033 | [Single-Container Deployment, Parameterized Upstream LLM Targeting, and Runtime CLI Flags](0033-single-container-parameterized-upstream-llm-and-cli-runners.md) | 2026-12-04 | Accepted | Internal |
 | 0034 | [Migrate RestTemplate to Spring RestClient](0034-migrate-resttemplate-to-restclient.md) | 2026-12-04 | Accepted | Internal |
 | 0035 | [Replace Deprecated ChatMemory Advisor with Scoped Per-Task Retry History](0035-replace-deprecated-chat-memory-advisor-with-scoped-retry-history.md) | 2026-12-04 | Accepted | Internal |
+| 0036 | [Adopt jsi-depend-manager GitHub Action](0036-adopt-jsi-depend-manager-governance.md) | 2026-12-05 | Accepted | Internal |
+| 0037 | [Multi-Source Security Research Pipeline and NIST NVD CVE Integration](0037-multi-source-security-research-and-nvd-cve-integration.md) | 2026-12-16 | Accepted | Internal |
 
 ## Legacy ADRs
 
@@ -58,4 +60,3 @@ This directory contains Architectural Decision Records (ADRs) and Security Archi
 | Legacy-0009 | [Threading & Concurrency Model](legacy/0009-threading-concurrency-model.md) | 2024-05-23 | Accepted | Internal |
 | Legacy-0010 | [Content Processing Pipeline](legacy/010-content-processing-pipeline.md) | 2024-05-23 | Accepted | Internal |
 | Legacy-0011 | [Prompt Engineering & Versioning](legacy/011-prompt-engineering-versioning.md) | 2024-05-23 | Accepted | Internal |
-| ADR-0036 | [Adopt jsi-depend-manager GitHub Action](./0036-adopt-jsi-depend-manager-governance.md) | Accepted | 2026-12-05 | Dependabot Governance |

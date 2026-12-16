@@ -40,7 +40,7 @@ graph TD
     RabbitMQ[("RabbitMQ Bus<br/>(Async Decoupling)")]:::queue
 
     Researcher["Researcher Agent<br/>(Language & Logic Model)"]:::agent
-    Crawler["Curated Web Crawler<br/>(Top 25 Security Sites)"]:::action
+    Crawler["Multi-Source Security Search & Crawler<br/>(OWASP Cheat Sheets, NVD CVEs, Wiki, HN)"]:::action
     
     ImageAgent["Image Agent<br/>(Vision Model API)"]:::agent
     
@@ -74,7 +74,7 @@ Complex visual work is delegated to a separate, dedicated **Image Agent** runnin
 
 ## ✨ Features
 - **Asynchronous Decoupling:** Never drop a request. Send as many topics as you want; the agent works through them at its own pace.
-- **Curated Web Crawling:** Pre-configured to search the top industry sites for Mobile Security, Cryptography, AppSec, and AI Security.
+- **Multi-Source Security Research & NVD CVE Advisories:** Combines OWASP Cheat Sheet Series lookup, keyword-decomposed Wikipedia search, allowlisted Hacker News security articles, and live NIST NVD CVE v2.0 queries with main-content extraction and strict SSRF protections.
 - **Autonomous Scheduling:** Uses Spring's `@Scheduled` annotation to run completely independently on a strict cron schedule (e.g., every Mon/Thu).
 - **Java 25 Native:** Fully updated and tested against OpenJDK 25 toolchains with clean SLF4J logging and standard Java constructs.
 - **WordPress & Gutenberg Ready:** Generates both a raw local draft and WordPress Gutenberg block-formatted draft with automated whitespace, carriage return, and comment tag normalization (eliminating stray line feeds and spacing errors).
@@ -242,10 +242,10 @@ To verify and test dependency updates locally within the multi-agent container e
 ## 📐 Architecture Decisions (ADRs) & Agent Skills
 
 ### Key Architecture Decision Records (ADRs)
+- **[ADR-0037: Multi-Source Security Research Pipeline and NIST NVD CVE Integration](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0037-multi-source-security-research-and-nvd-cve-integration.md)) — Replaces single-search Wikipedia fallback with bounded multi-query security research across OWASP Cheat Sheets, NIST NVD CVEs, Wikipedia, and allowlisted security sources.
+- **[ADR-0036: Adopt jsi-depend-manager GitHub Action](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0036-adopt-jsi-depend-manager-governance.md)) — Standardizes automated Dependabot PR governance via `jsoehner/jsi-depend-manager`.
 - **[ADR-0035: Replace Deprecated ChatMemory Advisor with Scoped Per-Task Retry History](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0035-replace-deprecated-chat-memory-advisor-with-scoped-retry-history.md)) — Replaces Spring AI 2.1 deprecated-for-removal `ChatMemory` / `MessageChatMemoryAdvisor` with a scoped per-task `List<Message>` retry history.
 - **[ADR-0034: Migrate RestTemplate to Spring RestClient](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0034-migrate-resttemplate-to-restclient.md)) — Replaces deprecated-for-removal `RestTemplate` usages with `RestClient` for Spring Boot 4.2+ compatibility.
-- **[ADR-0033: Single-Container Deployment, Parameterized Upstream LLM Targeting, and Runtime CLI Flags](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0033-single-container-parameterized-upstream-llm-and-cli-runners.md)) — Consolidates agents into an optional single container (`docker-compose.single.yml`) with runtime CLI parameters for any OpenAI-compatible upstream LLM.
-- **[ADR-0032: Eliminate Trailing Adverb Padding and Restore Natural Sentence Cadence](docs/adr/README.md#index-of-architectural-decisions)** ([Full ADR](docs/adr/0032-eliminate-trailing-adverb-padding-and-restore-natural-cadence.md)) — Removes trailing adverb padding in generated prose to restore natural reading cadence.
 
 To learn more about the project's full architectural and security decision history, visit the complete ADR index in [docs/adr/README.md](docs/adr/README.md).
 

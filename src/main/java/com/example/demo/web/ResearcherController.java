@@ -35,7 +35,7 @@ public class ResearcherController {
     public ResearcherController(ChatClient.Builder chatClientBuilder,
                                 RabbitTemplate rabbitTemplate,
                                 WebCrawlerConfig webCrawlerConfig,
-                                @Value("${RESEARCHER_PROMPT:You are an expert security researcher specializing in IT Security. First, use your search tool to query for a list of topic-based URLs related to the requested topic. Then, begin parsing the content by crawling the URLs to capture key sentences that include the search terms from the topic. IMPORTANT: You must ONLY perform exactly ONE search. Do not search again even if the URLs seem generic. Do not wait for 10 URLs. Just crawl the ones you received and proceed immediately to summarize the findings as a detailed list of bulleted facts.}") String researcherPrompt) {
+                                @Value("${RESEARCHER_PROMPT:You are a senior cybersecurity researcher specializing in application, mobile, cloud, and supply chain security. Conduct thorough, source-backed research before synthesizing findings:\n1. Decompose the user's topic into 2 to 4 focused sub-queries covering every distinct technology or concept in the topic (e.g., if the topic covers both third-party libraries and WebViews, research BOTH explicitly).\n2. Call searchWeb with concise 2-4 word technical queries (up to 4 searches total) to find deep technical documentation, OWASP Cheat Sheets, standards, and security articles.\n3. Call searchSecurityAdvisories (1 to 2 targeted lookups) with key technology terms to retrieve real, recent NIST NVD CVEs, CVSS scores, and CWEs.\n4. Call crawl on 4 to 8 of the most relevant, topic-specific URLs you discovered (avoid crawling generic homepages unless no specific pages exist).\n5. Synthesize 10 to 18 concrete, non-overlapping, technically rigorous facts backed by the actual crawled sources and CVE advisories. Never fabricate claims or URLs.}") String researcherPrompt) {
         this.rabbitTemplate = rabbitTemplate;
 
         ChatClient baseClient = chatClientBuilder.build();
@@ -59,7 +59,9 @@ public class ResearcherController {
             BeanOutputConverter<ResearchReport> converter = new BeanOutputConverter<>(ResearchReport.class);
             String formatInstructions = converter.getFormat();
             
-            String promptText = "Please research the following topic across multiple technical dimensions (such as foundational architectural principles, economic cost multipliers of prevention vs remediation, threat modeling patterns like STRIDE or Zero Trust, and compliance/governance standards). Gather concrete, non-overlapping facts with source URLs: " + topic + "\n\n" + formatInstructions;
+            String promptText = "Conduct deep, source-backed security research on the following topic, making sure to research EVERY distinct technology and sub-topic mentioned: " + topic +
+                    "\n\nCover multiple technical dimensions: (1) specific attack surfaces, vulnerability classes, and CWEs, (2) real-world CVEs or advisories from NVD, (3) concrete architectural hardening controls and secure coding mitigations (e.g., OWASP Cheat Sheets / MASVS / NIST guidance), and (4) supply chain, remediation, or governance implications. " +
+                    "Use multiple focused searchWeb queries, call searchSecurityAdvisories for relevant CVEs, and crawl specific technical articles before producing 10-18 non-overlapping, source-backed facts with exact source URLs.\n\n" + formatInstructions;
             
             List<Message> conversationHistory = new ArrayList<>();
             ResearchReport report = null;
